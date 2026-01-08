@@ -10,6 +10,6 @@ import java.util.Optional;
 
 public interface LeaveMemoRepository extends JpaRepository<LeaveMemo, Long> {
 
-    List<LeaveMemo> findByMemoType(LeaveMemoType memoType);
+    Optional<LeaveMemo> findByMemoType(LeaveMemoType memoType);
 
 }
