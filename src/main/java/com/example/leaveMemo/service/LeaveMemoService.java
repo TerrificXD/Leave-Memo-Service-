@@ -11,14 +11,8 @@ public interface LeaveMemoService {
 
     LeaveMemoDto createLeaveMemo(LeaveMemoDto leaveMemoDto);
 
-    List<LeaveMemoDto> getAllLeaveMemo();
-
-    LeaveMemoDto getLeaveMemoById(Long id);
-
-    List<LeaveMemoDto> getLeaveMemoByType(LeaveMemoType memoType );
+    LeaveMemoDto getLeaveMemoByType(String memoType);
 
     LeaveMemoDto updateLeaveMemo(Long id, LeaveMemoDto leaveMemoDto);
-
-    void deleteLeaveMemo(Long id);
 
 }
