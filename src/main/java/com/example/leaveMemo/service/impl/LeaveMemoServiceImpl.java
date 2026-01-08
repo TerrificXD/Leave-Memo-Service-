@@ -8,92 +8,70 @@ import com.example.leaveMemo.repository.LeaveMemoRepository;
 import com.example.leaveMemo.service.LeaveMemoService;
 
 
-
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class LeaveMemoServiceImpl implements LeaveMemoService {
 
     private final LeaveMemoRepository leaveMemoRepository;
+    private final ModelMapper modelMapper;
 
-    public LeaveMemoServiceImpl(LeaveMemoRepository leaveMemoRepository) {
+    public LeaveMemoServiceImpl(LeaveMemoRepository leaveMemoRepository, ModelMapper modelMapper) {
         this.leaveMemoRepository = leaveMemoRepository;
+        this.modelMapper = modelMapper;
     }
 
 
     @Override
     public LeaveMemoDto createLeaveMemo(LeaveMemoDto leaveMemoDto) {
-        LeaveMemo memo = mapDtoToEntity(leaveMemoDto);
+
+        LeaveMemoType leaveMemo = LeaveMemoType.formType(leaveMemoDto.getMemoType());
+
+        if(leaveMemo == null){
+            throw new IllegalArgumentException("Invalid memo type: " + leaveMemoDto.getMemoType());
+        }
+
+        if(leaveMemoRepository.findByMemoType(leaveMemo).isPresent()){
+            throw new IllegalArgumentException("LeaveMemo already exists: " + leaveMemoDto.getMemoType());
+        }
+
+        LeaveMemo memo = modelMapper.map(leaveMemoDto, LeaveMemo.class);
+        memo.setMemoType(leaveMemo);
+
+        memo.setLeaveMemoTemplate(leaveMemoDto.getLeaveMemoTemplate());
+
         LeaveMemo saved = leaveMemoRepository.save(memo);
-        return mapEntityToDto(saved);
+
+        return modelMapper.map(saved, LeaveMemoDto.class);
     }
 
     @Override
-    public List<LeaveMemoDto> getAllLeaveMemo() {
-        List<LeaveMemo> memos = leaveMemoRepository.findAll();
-        return memos.stream()
-                .map(this::mapEntityToDto)
-                .collect(Collectors.toList());
+    public LeaveMemoDto getLeaveMemoByType(String memoType) {
+
+        LeaveMemoType leaveMemo = LeaveMemoType.formType(memoType);
+
+        if(leaveMemo == null){
+            throw new IllegalArgumentException("Invalid memo type: " + memoType);
+        }
+        LeaveMemo memo = leaveMemoRepository.findByMemoType(leaveMemo)
+                .orElseThrow(() -> new ResourceNotFoundException("Leave Memo not found for type: " + memoType));
+
+        return modelMapper.map(memo, LeaveMemoDto.class);
     }
 
-    @Override
-    public LeaveMemoDto getLeaveMemoById(Long id) {
-        LeaveMemo memo = leaveMemoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Leave Memo not found with id: " + id));
-        return mapEntityToDto(memo);
-    }
-
-
-    @Override
-    public List<LeaveMemoDto> getLeaveMemoByType(LeaveMemoType memoType) {
-        List<LeaveMemo> memos = leaveMemoRepository.findByMemoType(memoType);
-        return memos.stream()
-                .map(this::mapEntityToDto)
-                .collect(Collectors.toList());
-    }
 
     @Override
     public LeaveMemoDto updateLeaveMemo(Long id, LeaveMemoDto leaveMemoDto) {
         LeaveMemo memo = leaveMemoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Leave Memo not found with id: " + id));
 
-        memo.setMemoType(leaveMemoDto.getMemoType());
+        memo.setMemoType(LeaveMemoType.formType(leaveMemoDto.getMemoType()));
         memo.setLeaveMemoTemplate(leaveMemoDto.getLeaveMemoTemplate());
 
         LeaveMemo updatedMemo = leaveMemoRepository.save(memo);
-        return mapEntityToDto(updatedMemo);
+        return modelMapper.map(updatedMemo, LeaveMemoDto.class);
     }
-
-    @Override
-    public void deleteLeaveMemo(Long id) {
-        if(!leaveMemoRepository.existsById(id)){
-            throw new ResourceNotFoundException("Leave Memo not found with id: " + id);
-        }
-        leaveMemoRepository.deleteById(id);
-    }
-
-
-    // DTO Methods
-
-    // Converting Dto to Entity
-    private LeaveMemo mapDtoToEntity(LeaveMemoDto dto){
-        LeaveMemo memo = new LeaveMemo();
-        memo.setMemoType(dto.getMemoType());
-        memo.setLeaveMemoTemplate(dto.getLeaveMemoTemplate());
-        return memo;
-    }
-
-    // Converting Entity to Dto
-    private LeaveMemoDto mapEntityToDto(LeaveMemo entity){
-        LeaveMemoDto dto = new LeaveMemoDto();
-        dto.setId(entity.getId());
-        dto.setMemoType(entity.getMemoType());
-        dto.setLeaveMemoTemplate(entity.getLeaveMemoTemplate());
-        return dto;
-    }
-
-
 }
+
