@@ -14,7 +14,7 @@ public class LeaveMemo {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "memo_type", nullable = false)
+    @Column(name = "memo_type", nullable = false, unique = true)
     private LeaveMemoType memoType;
 
     @Column(columnDefinition = "TEXT")
