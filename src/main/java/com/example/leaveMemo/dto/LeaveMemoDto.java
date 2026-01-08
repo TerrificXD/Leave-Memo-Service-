@@ -9,14 +9,14 @@ public class LeaveMemoDto {
     private Long id;
 
     @NotNull(message = "Memo type is required")
-    private LeaveMemoType memoType;
+    private String memoType;
 
     @NotBlank(message = "Leave memo template cannot be empty")
     private String leaveMemoTemplate;
 
     public LeaveMemoDto() {}
 
-    public LeaveMemoDto(Long id, String leaveMemoTemplate, LeaveMemoType memoType) {
+    public LeaveMemoDto(Long id, String leaveMemoTemplate, String memoType) {
         this.id = id;
         this.leaveMemoTemplate = leaveMemoTemplate;
         this.memoType = memoType;
@@ -38,11 +38,11 @@ public class LeaveMemoDto {
         this.leaveMemoTemplate = leaveMemoTemplate;
     }
 
-    public LeaveMemoType getMemoType() {
+    public String getMemoType() {
         return memoType;
     }
 
-    public void setMemoType(LeaveMemoType memoType) {
+    public void setMemoType(String memoType) {
         this.memoType = memoType;
     }
 }
