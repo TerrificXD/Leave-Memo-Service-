@@ -20,7 +20,7 @@ public class LeaveMemo {
     @Column(columnDefinition = "TEXT")
     private String leaveMemoTemplate;
 
-
+    
     public LeaveMemo() {}
 
     public LeaveMemo(String leaveMemoTemplate, LeaveMemoType memoType) {
